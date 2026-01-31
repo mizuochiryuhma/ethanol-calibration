@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>エタノール検量線（原点通過）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="container">
+    <h1>エタノール検量線（原点通過）</h1>
+    <p class="sub">
+      標準液（0/10/20/30/40 wt%）のピーク面積から、原点を通る検量線（y=ax）を作り、未知試料の濃度を推定します。
+    </p>
+  </header>
+
+  <main class="container grid">
+    <!-- 標準液入力 -->
+    <section class="card">
+      <h2>① 標準液（既知濃度）の入力</h2>
+      <p class="note">濃度は固定（0,10,20,30,40 wt%）。ピーク面積だけ入力してください。</p>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>濃度 [wt%]</th>
+            <th>ピーク面積 [-]</th>
+          </tr>
+        </thead>
+        <tbody id="stdBody">
+          <!-- JSで行を生成 -->
+        </tbody>
+      </table>
+
+      <div class="row">
+        <button id="btnFit" class="btn primary">② 検量線を作成</button>
+        <button id="btnExample" class="btn">例データ入力</button>
+        <button id="btnClear" class="btn danger">クリア</button>
+      </div>
+
+      <div class="result">
+        <div>傾き a（y=ax）: <span id="slope">---</span></div>
+        <div>式: <span id="eq">y = a x</span></div>
+      </div>
+
+      <details class="details">
+        <summary>計算式（原点固定の最小二乗）</summary>
+        <div class="mono">
+          a = Σ(xy) / Σ(x²)
+        </div>
+      </details>
+    </section>
+
+    <!-- グラフ -->
+    <section class="card">
+      <h2>検量線グラフ</h2>
+      <canvas id="plot" width="520" height="360" aria-label="calibration plot"></canvas>
+      <p class="note">点：標準液（入力値）／線：原点通過の近似直線</p>
+    </section>
+
+    <!-- 未知試料 -->
+    <section class="card wide">
+      <h2>③ 未知試料の推定</h2>
+      <p class="note">検量線を作成してから、未知試料のピーク面積を入力してください。</p>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>未知試料名</th>
+            <th>ピーク面積 [-]</th>
+            <th>推定濃度 [wt%]</th>
+          </tr>
+        </thead>
+        <tbody id="unkBody">
+          <tr>
+            <td><input class="input" id="unkName" placeholder="例：Unknown A" /></td>
+            <td><input class="input" id="unkArea" type="number" min="0" step="any" placeholder="例：12345" /></td>
+            <td><span id="unkConc">---</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="row">
+        <button id="btnEstimate" class="btn primary">濃度を推定</button>
+        <button id="btnAddList" class="btn">推定結果を下に追加</button>
+      </div>
+
+      <div id="listWrap" class="listWrap hidden">
+        <h3>推定結果リスト</h3>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>未知試料名</th>
+              <th>ピーク面積 [-]</th>
+              <th>推定濃度 [wt%]</th>
+            </tr>
+          </thead>
+          <tbody id="resultList"></tbody>
+        </table>
+      </div>
+
+      <div id="msg" class="msg"></div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <small>作成日：2026-02-01（JST）</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
